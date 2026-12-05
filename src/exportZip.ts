@@ -24,8 +24,9 @@ const README = (name: string, dir: string) =>
     `1. Copie a pasta _nds deste zip para a raiz do cartão SD`,
     `   (junte com a pasta _nds que já existe; nada é apagado).`,
     `2. O tema fica em ${dir}/`,
-    `3. No console, abra o TWiLight Menu++ > Configurações >`,
-    `   Interface > Tema: escolha "Nintendo DSi" e depois "${name}".`,
+    `3. No console, com o TWiLight Menu++ no tema Nintendo DSi, abra as`,
+    `   Configurações > Ajustes de interface > Tema Personalizado`,
+    `   ("Seleção de tema: DSi Menu") e escolha "${name}" com A.`,
     ``,
   ].join("\r\n");
 
