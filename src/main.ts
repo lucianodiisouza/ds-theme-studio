@@ -5,6 +5,7 @@ import { h } from "./ui/dom";
 import { mountPalette } from "./ui/palette";
 import { mountPresets } from "./ui/presets";
 import { mountPreview } from "./ui/preview";
+import { mountStyle } from "./ui/style";
 
 const store = createStore(PRESETS[0].theme);
 const assets: Assets = { wallpaper: null, wordmark: null };
@@ -14,6 +15,7 @@ const controls = h(
   "div",
   { class: "controls" },
   mountPresets(store),
+  mountStyle(store),
   mountPalette(store),
 );
 
