@@ -18,6 +18,10 @@ const ds = (hex: string) => rgbToHex(quantize(hexToRgb(hex)));
 /** Elementos que o jogo desenha por cima (só para a prévia). */
 function drawTopOverlay(ctx: CanvasRenderingContext2D, t: ThemeConfig) {
   // "Foto" de exemplo na área magenta.
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(PHOTO.x0, PHOTO.y0, PHOTO.x1 - PHOTO.x0 + 1, PHOTO.y1 - PHOTO.y0 + 1);
+  ctx.clip();
   const g = ctx.createLinearGradient(PHOTO.x0, PHOTO.y0, PHOTO.x1, PHOTO.y1);
   g.addColorStop(0, "#6fb7ff");
   g.addColorStop(1, "#c9f0c4");
@@ -31,6 +35,7 @@ function drawTopOverlay(ctx: CanvasRenderingContext2D, t: ThemeConfig) {
   ctx.beginPath();
   ctx.arc(190, 62, 14, 0, Math.PI * 2);
   ctx.fill();
+  ctx.restore();
   // Volume, data/hora e bateria.
   const c = ds(t.colors.dateTime);
   ctx.fillStyle = c;
