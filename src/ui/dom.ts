@@ -92,3 +92,17 @@ export function textField(
   sync(store.get());
   return h("div", { class: "field field-wide" }, h("label", { for: id }, label), input);
 }
+
+export function checkField(
+  store: Store,
+  label: string,
+  get: (t: ThemeConfig) => boolean,
+  set: (t: ThemeConfig, v: boolean) => void,
+): HTMLElement {
+  const input = h("input", { type: "checkbox" });
+  const sync = (t: ThemeConfig) => (input.checked = get(t));
+  input.addEventListener("change", () => store.update((d) => set(d, input.checked)));
+  store.subscribe(sync);
+  sync(store.get());
+  return h("label", { class: "check" }, input, label);
+}
