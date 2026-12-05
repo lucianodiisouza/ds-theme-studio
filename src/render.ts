@@ -11,7 +11,7 @@ import {
   inRect,
   type Rect,
 } from "./ds/layout";
-import type { ThemeConfig } from "./theme";
+import type { ThemeConfig, WordmarkFont } from "./theme";
 
 export type Assets = {
   wallpaper: CanvasImageSource | null;
@@ -27,8 +27,27 @@ export const SCREENS: ScreenId[] = [
   "bottom_moving",
 ];
 
-/** Fonte usada no logotipo em texto (carregada no index.html). */
-export const WORDMARK_FONT = '"Archivo Black", "Arial Black", sans-serif';
+/**
+ * Fontes do logotipo em texto (carregadas no index.html).
+ * `grid`: fontes pixeladas, cujo tamanho é arredondado para ficar nítido.
+ */
+export const WORDMARK_FONTS: Record<
+  WordmarkFont,
+  { label: string; css: string; weight: number; base: number; grid?: number }
+> = {
+  archivo: { label: "Archivo Black", css: '"Archivo Black", "Arial Black", sans-serif', weight: 400, base: 26 },
+  inter: { label: "Inter (negrito)", css: '"Inter", system-ui, sans-serif', weight: 800, base: 28 },
+  bebas: { label: "Bebas Neue", css: '"Bebas Neue", Impact, sans-serif', weight: 400, base: 36 },
+  pixelify: { label: "Pixelify Sans (pixel)", css: '"Pixelify Sans", monospace', weight: 700, base: 28 },
+  press: { label: "Press Start 2P (8-bit)", css: '"Press Start 2P", monospace', weight: 400, base: 16, grid: 8 },
+};
+
+/** Espera todas as fontes do logo carregarem (o canvas não espera sozinho). */
+export function loadWordmarkFonts(): Promise<unknown> {
+  return Promise.allSettled(
+    Object.values(WORDMARK_FONTS).map((f) => document.fonts.load(`${f.weight} 16px ${f.css}`, "Aa")),
+  );
+}
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -123,6 +142,18 @@ function drawBottomBar(ctx: Ctx, t: ThemeConfig) {
   fillRect(ctx, { x0: 0, y0: BOTTOM_BAR_Y + bw, x1: 255, y1: 191 }, t.colors.bar);
 }
 
+/** Plaquinha neo-brutalista atrás do logo, com folga ao redor do conteúdo. */
+function drawPlate(ctx: Ctx, t: ThemeConfig, x0: number, y0: number, x1: number, y1: number) {
+  const pad = 6;
+  const r: Rect = {
+    x0: Math.floor(x0 - pad),
+    y0: Math.floor(y0 - pad),
+    x1: Math.ceil(x1 + pad),
+    y1: Math.ceil(y1 + pad),
+  };
+  brutalBox(ctx, r, t.colors.wordmarkPlate, t);
+}
+
 function drawWordmark(ctx: Ctx, t: ThemeConfig, assets: Assets) {
   const wm = t.wordmark;
   ctx.save();
@@ -132,21 +163,48 @@ function drawWordmark(ctx: Ctx, t: ThemeConfig, assets: Assets) {
     const ih = (img as HTMLImageElement).naturalHeight || (img as HTMLCanvasElement).height;
     if (iw && ih) {
       const s = Math.min(200 / iw, 56 / ih) * wm.scale;
+      const x = wm.x - (iw * s) / 2;
+      const y = wm.y - (ih * s) / 2;
+      if (wm.plate) drawPlate(ctx, t, x, y, x + iw * s, y + ih * s);
       ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(img, wm.x - (iw * s) / 2, wm.y - (ih * s) / 2, iw * s, ih * s);
+      ctx.drawImage(img, x, y, iw * s, ih * s);
     }
   } else if (wm.text.trim()) {
-    const size = Math.round(26 * wm.scale);
-    ctx.font = `${size}px ${WORDMARK_FONT}`;
+    const font = WORDMARK_FONTS[wm.font] ?? WORDMARK_FONTS.archivo;
+    let size = font.base * wm.scale;
+    // Fontes pixeladas só ficam nítidas em múltiplos do grid delas.
+    size = font.grid ? Math.max(font.grid, Math.round(size / font.grid) * font.grid) : Math.round(size);
+    ctx.font = `${font.weight} ${size}px ${font.css}`;
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const so = Math.round(t.shadowOffset / 2);
-    if (so > 0) {
-      ctx.fillStyle = t.colors.shadow;
-      ctx.fillText(wm.text, wm.x + so, wm.y + so);
-    }
-    ctx.fillStyle = t.colors.wordmark;
-    ctx.fillText(wm.text, wm.x, wm.y);
+    ctx.textBaseline = "alphabetic";
+    const m = ctx.measureText(wm.text);
+    const asc = m.actualBoundingBoxAscent;
+    const desc = m.actualBoundingBoxDescent;
+    // Centraliza pela caixa real do texto, em pixel inteiro.
+    const x = Math.round(wm.x);
+    const y = Math.round(wm.y + (asc - desc) / 2);
+    if (wm.plate)
+      drawPlate(
+        ctx,
+        t,
+        x - m.actualBoundingBoxLeft - wm.outline,
+        y - asc - wm.outline,
+        x + m.actualBoundingBoxRight + wm.outline + wm.shadow,
+        y + desc + wm.outline + wm.shadow,
+      );
+    const paint = (dx: number, dy: number, fill: string, stroke: string | null) => {
+      if (stroke && wm.outline > 0) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = wm.outline * 2;
+        ctx.lineJoin = font.grid ? "miter" : "round";
+        ctx.miterLimit = 2;
+        ctx.strokeText(wm.text, x + dx, y + dy);
+      }
+      ctx.fillStyle = fill;
+      ctx.fillText(wm.text, x + dx, y + dy);
+    };
+    if (wm.shadow > 0) paint(wm.shadow, wm.shadow, t.colors.shadow, t.colors.shadow);
+    paint(0, 0, t.colors.wordmark, t.colors.wordmarkOutline);
   }
   ctx.restore();
 }

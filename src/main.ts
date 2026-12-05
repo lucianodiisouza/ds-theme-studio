@@ -1,6 +1,6 @@
 import "./style.css";
 import { PRESETS } from "./presets";
-import { WORDMARK_FONT, type Assets } from "./render";
+import { loadWordmarkFonts, type Assets } from "./render";
 import { createStore } from "./store";
 import type { ThemeConfig } from "./theme";
 import { h } from "./ui/dom";
@@ -99,4 +99,5 @@ document.querySelector("#app")!.replaceChildren(
 );
 
 // O logo em texto é desenhado no canvas: redesenha quando a fonte chegar.
-document.fonts.load(`26px ${WORDMARK_FONT}`).then(() => preview.refresh(), () => {});
+loadWordmarkFonts().then(() => preview.refresh());
+document.fonts.addEventListener("loadingdone", () => preview.refresh());

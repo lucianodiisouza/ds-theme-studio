@@ -1,7 +1,7 @@
 import { zipSync, strToU8 } from "fflate";
 import { renderBubbleSprite } from "./bubbleSprite";
 import { buildThemeIni } from "./themeIni";
-import { SCREENS, renderScreen, type Assets } from "./render";
+import { SCREENS, loadWordmarkFonts, renderScreen, type Assets } from "./render";
 import { folderName, type ThemeConfig } from "./theme";
 
 const THEMES_DIR = "_nds/TWiLightMenu/dsimenu/themes";
@@ -32,6 +32,7 @@ const README = (name: string, dir: string) =>
 
 /** Monta o .zip com a estrutura pronta para o cartão SD. */
 export async function buildThemeZip(t: ThemeConfig, assets: Assets): Promise<Blob> {
+  await loadWordmarkFonts();
   const name = folderName(t.name);
   const dir = `${THEMES_DIR}/${name}`;
   const files: Record<string, Uint8Array> = {};
