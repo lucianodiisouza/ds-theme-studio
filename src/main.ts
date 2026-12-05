@@ -2,6 +2,7 @@ import { PRESETS } from "./presets";
 import type { Assets } from "./render";
 import { createStore } from "./store";
 import { h } from "./ui/dom";
+import { mountExport } from "./ui/export";
 import { mountWallpaper, mountWordmark } from "./ui/images";
 import { mountPalette } from "./ui/palette";
 import { mountPresets } from "./ui/presets";
@@ -20,6 +21,7 @@ const controls = h(
   mountPalette(store),
   mountWallpaper(store, assets, preview),
   mountWordmark(store, assets, preview),
+  mountExport(store, assets),
 );
 
 document.querySelector("#app")!.replaceChildren(
