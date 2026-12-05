@@ -1,8 +1,10 @@
 import { SCREEN_H, SCREEN_W } from "../ds/layout";
 import type { Assets } from "../render";
 import type { Store } from "../store";
-import type { WallpaperTarget, WordmarkKind } from "../theme";
-import { h, panel, rangeField, selectField, textField } from "./dom";
+import { WORDMARK_FONTS } from "../render";
+import type { WallpaperTarget, WordmarkFont, WordmarkKind } from "../theme";
+import { checkField, h, panel, rangeField, selectField, textField } from "./dom";
+import { colorRow } from "./palette";
 import type { Preview } from "./preview";
 
 export function loadImage(file: File): Promise<HTMLImageElement> {
@@ -122,6 +124,8 @@ export function mountWallpaper(store: Store, assets: Assets, preview: Preview): 
   );
 }
 
+const FONTS = Object.entries(WORDMARK_FONTS).map(([id, f]) => [id, f.label]) as [WordmarkFont, string][];
+
 const KINDS: [WordmarkKind, string][] = [
   ["text", "Texto"],
   ["image", "Imagem (PNG)"],
@@ -164,7 +168,22 @@ export function mountWordmark(store: Store, assets: Assets, preview: Preview): H
       rangeField(store, "Posição Y", { min: 0, max: 169, unit: "px" }, (t) => t.wordmark.y, (t, v) => (t.wordmark.y = v)),
     ),
     textField(store, "Texto do logo", (t) => t.wordmark.text, (t, v) => (t.wordmark.text = v), { maxlength: 24 }),
+    h(
+      "div",
+      { class: "field-grid" },
+      selectField(store, "Fonte", FONTS, (t) => t.wordmark.font, (t, v) => (t.wordmark.font = v)),
+      rangeField(store, "Contorno", { min: 0, max: 4, unit: "px" }, (t) => t.wordmark.outline, (t, v) => (t.wordmark.outline = v)),
+      rangeField(store, "Sombra do texto", { min: 0, max: 6, unit: "px" }, (t) => t.wordmark.shadow, (t, v) => (t.wordmark.shadow = v)),
+    ),
+    checkField(store, "Plaquinha atrás do logo (melhor leitura sobre papel de parede)", (t) => t.wordmark.plate, (t, v) => (t.wordmark.plate = v)),
+    h(
+      "div",
+      { class: "color-grid color-grid-tight" },
+      colorRow(store, "wordmark", "Cor do texto"),
+      colorRow(store, "wordmarkOutline", "Contorno"),
+      colorRow(store, "wordmarkPlate", "Plaquinha"),
+    ),
     upload,
-    h("p", { class: "hint" }, "PNG com fundo transparente funciona melhor. O logo só aparece na tela de baixo do menu (o balão cobre ele quando um jogo é selecionado)."),
+    h("p", { class: "hint" }, "Sobre papel de parede, use contorno ou plaquinha. Fontes pixeladas (Press Start 2P, Pixelify) ficam mais nítidas na tela de 256×192. PNG com fundo transparente funciona melhor como logo. O logo só aparece na tela de baixo do menu."),
   );
 }

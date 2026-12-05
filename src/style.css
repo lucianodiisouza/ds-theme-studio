@@ -398,6 +398,11 @@ a:focus-visible {
   gap: 14px;
 }
 
+.color-grid-tight {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 16px;
+}
+
 .color-group {
   border: var(--border);
   margin: 0;

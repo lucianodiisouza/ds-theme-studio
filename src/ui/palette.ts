@@ -33,12 +33,11 @@ const GROUPS: [string, [keyof ThemeColors, string][]][] = [
     [
       ["border", "Borda"],
       ["shadow", "Sombra"],
-      ["wordmark", "Logo em texto"],
     ],
   ],
 ];
 
-function colorRow(store: Store, key: keyof ThemeColors, label: string): HTMLElement {
+export function colorRow(store: Store, key: keyof ThemeColors, label: string): HTMLElement {
   const id = `color-${key}`;
   const picker = h("input", { type: "color", id });
   const hex = h("input", {
