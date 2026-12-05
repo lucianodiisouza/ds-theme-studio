@@ -27,9 +27,14 @@ export type ThemeColors = {
   accent: string;
   /** Cor do logotipo em texto. */
   wordmark: string;
+  /** Contorno do logotipo. */
+  wordmarkOutline: string;
+  /** Plaquinha atrás do logotipo. */
+  wordmarkPlate: string;
 };
 
 export type WordmarkKind = "text" | "image";
+export type WordmarkFont = "archivo" | "inter" | "bebas" | "pixelify" | "press";
 export type WallpaperTarget = "top" | "bottom" | "both";
 
 export type ThemeConfig = {
@@ -49,6 +54,13 @@ export type ThemeConfig = {
     x: number;
     y: number;
     scale: number;
+    font: WordmarkFont;
+    /** Espessura do contorno, px (0 = sem contorno). */
+    outline: number;
+    /** Deslocamento da sombra do texto, px. */
+    shadow: number;
+    /** Desenha uma plaquinha neo-brutalista atrás do logo. */
+    plate: boolean;
   };
   wallpaper: {
     target: WallpaperTarget;
@@ -65,6 +77,10 @@ export const DEFAULT_WORDMARK: ThemeConfig["wordmark"] = {
   x: 128,
   y: 48,
   scale: 1,
+  font: "archivo",
+  outline: 0,
+  shadow: 2,
+  plate: false,
 };
 
 export const DEFAULT_WALLPAPER: ThemeConfig["wallpaper"] = {
